@@ -4,7 +4,6 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import 'dotenv/config';
 import { errors } from 'celebrate';
-import routes from './routes/index.js';
 import { connectMongoDB } from './db/connectToMongoDB.js';
 import routes from './routes/index.js';
 import { notFoundHandler, errorHandler } from './middlewares/index.js';
