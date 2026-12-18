@@ -17,6 +17,7 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
+
 app.use('/api', routes);
 
 app.use(notFoundHandler);
