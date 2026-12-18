@@ -15,7 +15,7 @@
   "keywords": [],
   "author": "Misha Riko <bmishariko@gmail.com>",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/MishaRiko/project-shchodentsi-api/issues"
   },
