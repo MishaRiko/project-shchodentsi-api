@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import authRouter from './authRoutes.js';
-import usersRouter from './usersRoutes.js';
+import authRouter from './authRouter.js';
+import usersRouter from './usersRouter.js';
 import articlesRouter from './articlesRouter.js';
-import categoriesRouter from './categoriesRoutes.js';
+import categoriesRouter from './categoriesRoute.js';
 
 
 
