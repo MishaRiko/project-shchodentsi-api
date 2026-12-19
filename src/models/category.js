@@ -1,4 +1,4 @@
-import { Schema, model } from 'mangoose';
+import { Schema, model } from 'mongoose';
 
 const categorySchema = new Schema({});
 
