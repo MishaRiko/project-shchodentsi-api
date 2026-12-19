@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import createHttpError from 'http-errors';
 
-export const authMiddleware = (req, res, next) => {
+export const authenticate = (req, res, next) => {
   const { accessToken } = req.cookies;
 
   if (!accessToken) {

@@ -1,19 +1,15 @@
 import { Router } from 'express';
-import authRouter from './authRouter.js';
-import usersRouter from './usersRouter.js';
-import articlesRouter from './articlesRouter.js';
-import categoriesRouter from './categoriesRoute.js';
-
-
+import authRoutes from './authRoutes.js';
+import userRoutes from './userRoutes.js';
+import articlesRoutes from './articlesRoutes.js';
+import categoriesRoutes from './categoriesRoute.js';
 
 const router = Router();
 
 router.get('/health', (req, res) => res.json({ ok: true }));
-router.use('/auth', authRouter);
-router.use('/users', usersRouter);
-router.use('/articles', articlesRouter);
-router.use('/categories', categoriesRouter);
+router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
+router.use('/articles', articlesRoutes);
+router.use('/categories', categoriesRoutes);
 
 export default router;
-
-
