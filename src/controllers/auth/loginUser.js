@@ -22,6 +22,7 @@ export const loginUser = async (req, res) => {
   await Session.deleteOne({ userId: user._id });
 
   const session = await createSession(user._id);
+
   setSessionCookies(res, session);
 
   res.status(200).json(user);
