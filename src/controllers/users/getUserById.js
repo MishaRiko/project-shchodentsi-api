@@ -11,5 +11,14 @@ export const getUserById = async (req, res) => {
 
   const { articles, total } = await findUserArticles(userId, page, perPage);
 
-  res.json({ user, articles, total, page, perPage });
+  res.status(200).json({
+    user: {
+      ...user.toJSON(),
+      articlesAmount: total,
+    },
+    articles,
+    total,
+    page,
+    perPage,
+  });
 };
