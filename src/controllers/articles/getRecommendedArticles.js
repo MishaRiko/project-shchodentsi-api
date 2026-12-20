@@ -1,5 +1,6 @@
 import { Types } from 'mongoose';
 import { articleModel } from '../../models/article.js';
+import { UserModel } from '../../models/user.js';
 
 export const getRecommendedArticles = async (req, res) => {
   const { category, page = 1, perPage = 3 } = req.query;
@@ -11,12 +12,59 @@ export const getRecommendedArticles = async (req, res) => {
   };
 
   const [articles, totalItems] = await Promise.all([
-    articleModel
-      .find(filter)
-      .sort({ rate: -1, _id: 1 })
-      .skip(skip)
-      .limit(Number(perPage))
-      .lean(),
+    articleModel.aggregate([
+      {
+        $match: filter,
+      },
+      {
+        $lookup: {
+          from: UserModel.collection.name,
+          localField: '_id',
+          foreignField: 'savedArticles',
+          let: {
+            articleAuthor: '$ownerId',
+          },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $ne: ['$_id', '$$articleAuthor'],
+                },
+              },
+            },
+            {
+              $count: 'count',
+            },
+          ],
+          as: 'saves',
+        },
+      },
+      {
+        $addFields: {
+          savesCount: {
+            $ifNull: [{ $arrayElemAt: ['$saves.count', 0] }, 0],
+          },
+        },
+      },
+      {
+        $project: {
+          saves: 0,
+        },
+      },
+      {
+        $sort: {
+          savesCount: -1,
+          date: -1,
+          _id: -1,
+        },
+      },
+      {
+        $skip: skip,
+      },
+      {
+        $limit: Number(perPage),
+      },
+    ]),
 
     articleModel.countDocuments(filter),
   ]);
