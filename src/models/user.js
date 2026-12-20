@@ -23,8 +23,14 @@ const userSchema = new Schema(
     articlesAmount: {
       type: Number,
       default: 0,
+      min: 0,
     },
-    // savedArticles: []
+    savedArticles: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'article',
+      },
+    ],
   },
   {
     timestamps: true,
