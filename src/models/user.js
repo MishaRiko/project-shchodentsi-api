@@ -8,22 +8,23 @@ const userSchema = new Schema(
     },
     email: {
       type: String,
-      unique: true,
       required: true,
       trim: true,
-    },
-    password: {
-      type: String,
-      required: true,
-      minlength: 8,
+      unique: true,
     },
     avatar: {
       type: String,
-      required: false,
       default: 'https://ac.goit.global/fullstack/react/default-avatar.jpg',
     },
+    password: {
+      type: String,
+      trim: true,
+      required: true,
+    },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 userSchema.pre('save', function () {
@@ -38,4 +39,4 @@ userSchema.methods.toJSON = function () {
   return obj;
 };
 
-export const User = model('User', userSchema);
+export const UserModel = model('user', userSchema);
