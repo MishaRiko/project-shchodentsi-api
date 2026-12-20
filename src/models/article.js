@@ -45,6 +45,6 @@ const articleSchema = new Schema(
   },
 );
 
-articleSchema.index({ category: 1, createdAt: -1 });
+articleSchema.index({ category: 1, date: -1, _id: -1 });
 
 export const articleModel = model('article', articleSchema);
