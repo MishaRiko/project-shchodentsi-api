@@ -2,7 +2,7 @@ import { Schema, model } from 'mongoose';
 
 const userSchema = new Schema(
   {
-    username: {
+    name: {
       type: String,
       trim: true,
     },
@@ -20,6 +20,17 @@ const userSchema = new Schema(
       trim: true,
       required: true,
     },
+    articlesAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    savedArticles: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'article',
+      },
+    ],
   },
   {
     timestamps: true,
@@ -36,8 +47,8 @@ userSchema.index(
 );
 
 userSchema.pre('save', function () {
-  if (!this.username) {
-    this.username = this.email;
+  if (!this.name) {
+    this.name = this.email;
   }
 });
 
