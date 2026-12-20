@@ -10,7 +10,6 @@ const userSchema = new Schema(
       type: String,
       required: true,
       trim: true,
-      unique: true,
     },
     avatar: {
       type: String,
@@ -30,6 +29,15 @@ const userSchema = new Schema(
   },
   {
     timestamps: true,
+  },
+);
+
+userSchema.index(
+  { email: 1 },
+  {
+    name: 'email_unique',
+    unique: true,
+    partialFilterExpression: { email: { $type: 'string' } },
   },
 );
 
