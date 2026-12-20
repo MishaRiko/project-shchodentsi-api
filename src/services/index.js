@@ -1,1 +1,7 @@
-export { findUsers, findUserById, findUserArticles } from './users.js';
+export {
+  findUsers,
+  findUserById,
+  findUserArticles,
+  findOwnArticles,
+  findSavedArticles,
+} from './users.js';
