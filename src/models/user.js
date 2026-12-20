@@ -53,12 +53,6 @@ userSchema.index(
   },
 );
 
-userSchema.pre('validate', function () {
-  if (!this.name) {
-    this.name = this.email;
-  }
-});
-
 userSchema.methods.toJSON = function () {
   const obj = this.toObject({ virtuals: true });
   delete obj.password;

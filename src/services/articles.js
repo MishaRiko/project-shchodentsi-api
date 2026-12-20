@@ -67,7 +67,7 @@ export const getArticlesService = async ({
       {
         $sort: {
           savesCount: -1,
-          createdAt: -1,
+          date: -1,
           _id: -1,
         },
       },
@@ -77,7 +77,7 @@ export const getArticlesService = async ({
     pipeline.push(
       {
         $sort: {
-          createdAt: -1,
+          date: -1,
           _id: -1,
         },
       },
