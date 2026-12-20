@@ -13,20 +13,13 @@ export const getArticlesService = async ({
 
   const filter = {};
 
-  // Фільтрація за категорією
   if (category) {
     filter.category = new Types.ObjectId(category);
   }
 
-  // Підрахунок загальної кількості статей
   const totalItems = await articleModel.countDocuments(filter);
 
-  const pipeline = [
-    {
-      $match: filter,
-    },
-
-    // Підрахунок користувачів, які зберегли статтю
+  const popularityStages = [
     {
       $lookup: {
         from: UserModel.collection.name,
@@ -50,51 +43,48 @@ export const getArticlesService = async ({
         as: 'saves',
       },
     },
-
-    // Формування поля savesCount
     {
       $addFields: {
         savesCount: {
-          $ifNull: [
-            {
-              $arrayElemAt: ['$saves.count', 0],
-            },
-            0,
-          ],
+          $ifNull: [{ $arrayElemAt: ['$saves.count', 0] }, 0],
         },
       },
     },
-
     {
       $project: {
         saves: 0,
       },
     },
-
-    // Сортування статей
-    {
-      $sort:
-        type === 'popular'
-          ? {
-              savesCount: -1,
-              createdAt: -1,
-              _id: -1,
-            }
-          : {
-              createdAt: -1,
-              _id: -1,
-            },
-    },
-
-    // Пагінація
-    {
-      $skip: skip,
-    },
-
-    {
-      $limit: perPage,
-    },
   ];
+
+  const paginationStages = [{ $skip: skip }, { $limit: perPage }];
+
+  const pipeline = [{ $match: filter }];
+
+  if (type === 'popular') {
+    pipeline.push(
+      ...popularityStages,
+      {
+        $sort: {
+          savesCount: -1,
+          createdAt: -1,
+          _id: -1,
+        },
+      },
+      ...paginationStages,
+    );
+  } else {
+    pipeline.push(
+      {
+        $sort: {
+          createdAt: -1,
+          _id: -1,
+        },
+      },
+      ...paginationStages,
+      ...popularityStages,
+    );
+  }
 
   const articles = await articleModel.aggregate(pipeline);
 
