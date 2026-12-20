@@ -4,7 +4,7 @@ import createHttpError from 'http-errors';
 import jwt from 'jsonwebtoken';
 import { FIFTEEN_MINUTES, ONE_DAY } from '../constants/time.js';
 import { Session } from '../models/session.js';
-import { UserModel } from '../models/user.js';
+import { User } from '../models/user.js';
 
 export const createSession = async (userId, dbSession) => {
   const accessToken = jwt.sign(
@@ -27,7 +27,9 @@ export const createSession = async (userId, dbSession) => {
   };
 
   if (dbSession) {
-    const [session] = await Session.create([sessionData], { session: dbSession });
+    const [session] = await Session.create([sessionData], {
+      session: dbSession,
+    });
     return session;
   }
 
@@ -58,17 +60,17 @@ export const setSessionCookies = (res, session) => {
 };
 
 export const registerUser = async ({ name, email, password }) => {
-  await UserModel.init();
+  await User.init();
 
-  if (await UserModel.exists({ email })) {
+  if (await User.exists({ email })) {
     throw createHttpError(409, 'Email in use');
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
   try {
-    return await UserModel.db.transaction(async (dbSession) => {
-      const [user] = await UserModel.create(
+    return await User.db.transaction(async (dbSession) => {
+      const [user] = await User.create(
         [{ name, email, password: hashedPassword }],
         { session: dbSession },
       );

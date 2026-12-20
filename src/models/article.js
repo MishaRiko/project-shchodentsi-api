@@ -20,7 +20,7 @@ const articleSchema = new Schema(
 
     category: {
       type: Schema.Types.ObjectId,
-      ref: 'category',
+      ref: 'Category',
       required: true,
     },
 
@@ -31,7 +31,7 @@ const articleSchema = new Schema(
 
     ownerId: {
       type: Schema.Types.ObjectId,
-      ref: 'user',
+      ref: 'User',
       required: true,
     },
 

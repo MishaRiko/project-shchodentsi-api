@@ -34,7 +34,7 @@ const userSchema = new Schema(
     savedArticles: [
       {
         type: Schema.Types.ObjectId,
-        ref: 'article',
+        ref: 'Article',
       },
     ],
   },
@@ -60,4 +60,4 @@ userSchema.methods.toJSON = function () {
 };
 
 userSchema.index({ savedArticles: 1 });
-export const UserModel = model('User', userSchema);
+export const User = model('User', userSchema);

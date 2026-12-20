@@ -1,14 +1,18 @@
 import { Types } from 'mongoose';
-import { articleModel } from '../models/article.js';
-import { UserModel } from '../models/user.js';
+import { Article } from '../models/article.js';
+import { User } from '../models/user.js';
 
-export const getRecommendedArticlesService = async ({ category, page, perPage }) => {
+export const getRecommendedArticlesService = async ({
+  category,
+  page,
+  perPage,
+}) => {
   const skip = (page - 1) * perPage;
-  const [result] = await articleModel.aggregate([
+  const [result] = await Article.aggregate([
     { $match: { category: new Types.ObjectId(category) } },
     {
       $lookup: {
-        from: UserModel.collection.name,
+        from: User.collection.name,
         localField: '_id',
         foreignField: 'savedArticles',
         let: {

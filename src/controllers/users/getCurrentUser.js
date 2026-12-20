@@ -1,11 +1,11 @@
 import createHttpError from 'http-errors';
-import { findUserById } from '../../services/index.js';
+import { findCurrentUser } from '../../services/index.js';
 
 export const getCurrentUser = async (req, res, next) => {
   try {
     const userId = req.user.id;
 
-    const user = await findUserById(userId);
+    const user = await findCurrentUser(userId);
 
     if (!user) {
       throw createHttpError(404, 'User not found');
