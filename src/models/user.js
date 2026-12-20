@@ -6,7 +6,6 @@ const userSchema = new Schema(
       type: String,
       trim: true,
       required: true,
-      alias: 'name',
     },
 
     email: {
@@ -53,12 +52,6 @@ userSchema.index(
     partialFilterExpression: { email: { $type: 'string' } },
   },
 );
-
-userSchema.pre('validate', function () {
-  if (!this.name) {
-    this.name = this.email;
-  }
-});
 
 userSchema.methods.toJSON = function () {
   const obj = this.toObject({ virtuals: true });
