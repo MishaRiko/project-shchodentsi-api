@@ -5,26 +5,33 @@ const userSchema = new Schema(
     name: {
       type: String,
       trim: true,
+      required: true,
+      alias: 'name',
     },
+
     email: {
       type: String,
       required: true,
       trim: true,
     },
+
     avatar: {
       type: String,
       default: 'https://ac.goit.global/fullstack/react/default-avatar.jpg',
+      alias: 'avatarUrl',
     },
+
     password: {
       type: String,
-      trim: true,
       required: true,
     },
+
     articlesAmount: {
       type: Number,
       default: 0,
       min: 0,
     },
+
     savedArticles: [
       {
         type: Schema.Types.ObjectId,
@@ -34,6 +41,7 @@ const userSchema = new Schema(
   },
   {
     timestamps: true,
+    versionKey: false,
   },
 );
 
@@ -46,16 +54,17 @@ userSchema.index(
   },
 );
 
-userSchema.pre('save', function () {
+userSchema.pre('validate', function () {
   if (!this.name) {
     this.name = this.email;
   }
 });
 
 userSchema.methods.toJSON = function () {
-  const obj = this.toObject();
+  const obj = this.toObject({ virtuals: true });
   delete obj.password;
   return obj;
 };
 
+userSchema.index({ savedArticles: 1 });
 export const UserModel = model('user', userSchema);
