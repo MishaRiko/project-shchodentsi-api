@@ -4,7 +4,9 @@ import { getCategories } from './categories/getCategories.js';
 import { logoutUser } from './auth/logoutUser.js';
 import { getUsers } from './users/getUsers.js';
 import { getUserById } from './users/getUserById.js';
+import { getRecommendedArticles } from './articles/getRecommendedArticles.js';
 
 export const auth = { registerUser, loginUser, logoutUser };
 export const categories = { getCategories };
 export const users = { getUsers, getUserById };
+export const articles = { getRecommendedArticles };
