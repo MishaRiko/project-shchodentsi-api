@@ -8,12 +8,12 @@ const articleSchema = new Schema(
       trim: true,
     },
 
-    content: {
+    article: {
       type: String,
       required: true,
     },
 
-    image: {
+    img: {
       type: String,
       default: '',
     },
@@ -29,6 +29,9 @@ const articleSchema = new Schema(
       ref: 'user',
       required: true,
     },
+    rate: { type: Number, default: 0 },
+    ownerId: { type: Schema.Types.ObjectId, ref: 'user', required: true },
+    date: { type: String },
   },
   {
     timestamps: true,
