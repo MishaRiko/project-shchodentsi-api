@@ -2,7 +2,7 @@ import { UserModel } from '../models/user.js';
 import { articleModel } from '../models/article.js';
 
 // Лише публічні поля: без пошти, пароля та інших приватних даних
-const PUBLIC_FIELDS = 'name avatarUrl articlesAmount';
+const PUBLIC_FIELDS = 'username avatar articlesAmount';
 
 export const findUsers = async (page, perPage) => {
   const [users, total] = await Promise.all([
