@@ -1,5 +1,17 @@
 import { Router } from 'express';
+import { celebrate } from 'celebrate';
+import { articles as ctrl } from '../controllers/index.js';
+import { getArticlesSchema } from '../validations/articlesValidation.js';
+import { getRecommendedArticlesSchema } from '../validations/getRecommendedArticlesSchema.js';
 
-const router = Router();
+const articlesRouter = Router();
 
-export default router;
+articlesRouter.get(
+  '/recommended',
+  celebrate(getRecommendedArticlesSchema),
+  ctrl.getRecommendedArticles,
+);
+
+articlesRouter.get('/', celebrate(getArticlesSchema), ctrl.getArticles);
+
+export default articlesRouter;

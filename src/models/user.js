@@ -6,35 +6,58 @@ const userSchema = new Schema(
       type: String,
       trim: true,
       required: true,
-      maxLength: 32,
     },
+
     email: {
       type: String,
+      required: true,
       trim: true,
-      maxLength: 64,
-      required: true,
-      unique: true,
     },
-    password: {
-      type: String,
-      required: true,
-      minLength: 8,
-      maxLength: 128,
-    },
+
     avatar: {
       type: String,
       default: 'https://ac.goit.global/fullstack/react/default-avatar.jpg',
+      alias: 'avatarUrl',
     },
+
+    password: {
+      type: String,
+      required: true,
+    },
+
+    articlesAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    savedArticles: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'article',
+      },
+    ],
   },
   {
     timestamps: true,
+    versionKey: false,
+  },
+);
+
+userSchema.index(
+  { email: 1 },
+  {
+    name: 'email_unique',
+    unique: true,
+    partialFilterExpression: { email: { $type: 'string' } },
   },
 );
 
 userSchema.methods.toJSON = function () {
-  const obj = this.toObject();
+  const obj = this.toObject({ virtuals: true });
   delete obj.password;
   return obj;
 };
 
-export const User = model('User', userSchema);
+userSchema.index({ savedArticles: 1 });
+export const UserModel = model('User', userSchema);
