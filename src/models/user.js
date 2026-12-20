@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { model, Schema } from 'mongoose';
 
 const userSchema = new Schema(
   {
@@ -34,7 +34,7 @@ const userSchema = new Schema(
     savedArticles: [
       {
         type: Schema.Types.ObjectId,
-        ref: 'article',
+        ref: 'Article',
       },
     ],
   },
@@ -60,4 +60,4 @@ userSchema.methods.toJSON = function () {
 };
 
 userSchema.index({ savedArticles: 1 });
-export const UserModel = model('user', userSchema);
+export const User = model('User', userSchema);

@@ -20,7 +20,7 @@ const articleSchema = new Schema(
 
     category: {
       type: Schema.Types.ObjectId,
-      ref: 'category',
+      ref: 'Category',
       required: true,
     },
 
@@ -31,7 +31,7 @@ const articleSchema = new Schema(
 
     ownerId: {
       type: Schema.Types.ObjectId,
-      ref: 'user',
+      ref: 'User',
       required: true,
     },
 
@@ -47,4 +47,4 @@ const articleSchema = new Schema(
 
 articleSchema.index({ category: 1, date: -1, _id: -1 });
 
-export const articleModel = model('article', articleSchema);
+export const Article = model('Article', articleSchema);

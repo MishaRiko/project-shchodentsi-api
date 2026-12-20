@@ -1,4 +1,3 @@
-
 import { Router } from 'express';
 import { celebrate } from 'celebrate';
 import { articles as ctrl } from '../controllers/index.js';

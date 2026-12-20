@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
-import { articleModel } from '../models/article.js';
-import { UserModel } from '../models/user.js';
+import { Article } from '../models/article.js';
+import { User } from '../models/user.js';
 import { calculatePaginationData } from '../utils/calculatePaginationData.js';
 
 export const getArticlesService = async ({
@@ -17,12 +17,12 @@ export const getArticlesService = async ({
     filter.category = new Types.ObjectId(category);
   }
 
-  const totalItems = await articleModel.countDocuments(filter);
+  const totalItems = await Article.countDocuments(filter);
 
   const popularityStages = [
     {
       $lookup: {
-        from: UserModel.collection.name,
+        from: User.collection.name,
         localField: '_id',
         foreignField: 'savedArticles',
         let: {
@@ -86,7 +86,7 @@ export const getArticlesService = async ({
     );
   }
 
-  const articles = await articleModel.aggregate(pipeline);
+  const articles = await Article.aggregate(pipeline);
 
   const paginationData = calculatePaginationData(totalItems, perPage, page);
 
