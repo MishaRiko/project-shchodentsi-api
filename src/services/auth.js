@@ -57,7 +57,7 @@ export const setSessionCookies = (res, session) => {
   });
 };
 
-export const registerUser = async ({ email, password }) => {
+export const registerUser = async ({ name, email, password }) => {
   await UserModel.init();
 
   if (await UserModel.exists({ email })) {
@@ -69,7 +69,7 @@ export const registerUser = async ({ email, password }) => {
   try {
     return await UserModel.db.transaction(async (dbSession) => {
       const [user] = await UserModel.create(
-        [{ email, password: hashedPassword }],
+        [{ name, email, password: hashedPassword }],
         { session: dbSession },
       );
 
