@@ -2,7 +2,8 @@ import { registerUser } from './auth/registerUser.js';
 import { loginUser } from './auth/loginUser.js';
 import { getCategories } from './categories/getCategories.js';
 import { logoutUser } from './auth/logoutUser.js';
-
+import { getArticles } from './articles/getArticles.js';
 
 export const auth = { registerUser, loginUser, logoutUser };
 export const categories = { getCategories };
+export const articles = { getArticles };

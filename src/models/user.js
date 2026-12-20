@@ -21,6 +21,12 @@ const userSchema = new Schema(
       trim: true,
       required: true,
     },
+    savedArticles: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'article',
+      },
+    ],
   },
   {
     timestamps: true,
@@ -38,5 +44,7 @@ userSchema.methods.toJSON = function () {
   delete obj.password;
   return obj;
 };
+
+userSchema.index({ savedArticles: 1 });
 
 export const UserModel = model('user', userSchema);
