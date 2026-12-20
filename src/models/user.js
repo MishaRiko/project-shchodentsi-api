@@ -6,7 +6,6 @@ const userSchema = new Schema(
       type: String,
       trim: true,
       required: true,
-      alias: 'name',
     },
 
     email: {

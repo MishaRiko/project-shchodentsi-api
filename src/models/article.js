@@ -24,14 +24,20 @@ const articleSchema = new Schema(
       required: true,
     },
 
-    author: {
+    rate: {
+      type: Number,
+      default: 0,
+    },
+
+    ownerId: {
       type: Schema.Types.ObjectId,
       ref: 'user',
       required: true,
     },
-    rate: { type: Number, default: 0 },
-    ownerId: { type: Schema.Types.ObjectId, ref: 'user', required: true },
-    date: { type: String },
+
+    date: {
+      type: String,
+    },
   },
   {
     timestamps: true,

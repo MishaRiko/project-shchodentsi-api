@@ -26,7 +26,7 @@ export const getArticlesService = async ({
         localField: '_id',
         foreignField: 'savedArticles',
         let: {
-          articleAuthor: '$author',
+          articleAuthor: '$ownerId',
         },
         pipeline: [
           {
