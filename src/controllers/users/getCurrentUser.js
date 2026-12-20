@@ -3,7 +3,7 @@ import { findCurrentUser } from '../../services/index.js';
 
 export const getCurrentUser = async (req, res, next) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user.userId;
 
     const user = await findCurrentUser(userId);
 
