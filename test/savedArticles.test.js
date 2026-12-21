@@ -18,8 +18,13 @@ import {
 const articleId = '507f1f77bcf86cd799439011';
 const userId = '507f191e810c19729de860ea';
 const jwtSecret = 'test-secret';
-
+const mockAuthenticatedUser = (t) => {
+  t.mock.method(User, 'findById', (id) => ({
+    select: async () => (id === userId ? { _id: userId } : null),
+  }));
+};
 const startTestServer = async (t) => {
+  mockAuthenticatedUser(t);
   process.env.JWT_SECRET = jwtSecret;
   const app = express();
   app.use(cookieParser());
@@ -74,18 +79,14 @@ test('uses $addToSet to prevent duplicate saved articles', async (t) => {
   let filter;
   let update;
   const savedArticles = [];
-  t.mock.method(
-    User,
-    'findOneAndUpdate',
-    async (nextFilter, operation) => {
-      filter = nextFilter;
-      update = operation;
-      if (!savedArticles.includes(operation.$addToSet.savedArticles)) {
-        savedArticles.push(operation.$addToSet.savedArticles);
-      }
-      return { savedArticles: [...savedArticles] };
-    },
-  );
+  t.mock.method(User, 'findOneAndUpdate', async (nextFilter, operation) => {
+    filter = nextFilter;
+    update = operation;
+    if (!savedArticles.includes(operation.$addToSet.savedArticles)) {
+      savedArticles.push(operation.$addToSet.savedArticles);
+    }
+    return { savedArticles: [...savedArticles] };
+  });
 
   const firstSave = await addSavedArticle({ userId, articleId });
   const repeatedSave = await addSavedArticle({ userId, articleId });
@@ -101,15 +102,11 @@ test('uses $addToSet to prevent duplicate saved articles', async (t) => {
 test('removes only the saved article from the current user', async (t) => {
   let filter;
   let update;
-  t.mock.method(
-    User,
-    'findOneAndUpdate',
-    async (nextFilter, operation) => {
-      filter = nextFilter;
-      update = operation;
-      return { savedArticles: [] };
-    },
-  );
+  t.mock.method(User, 'findOneAndUpdate', async (nextFilter, operation) => {
+    filter = nextFilter;
+    update = operation;
+    return { savedArticles: [] };
+  });
 
   const user = await removeSavedArticle({ userId, articleId });
 
@@ -143,13 +140,9 @@ test('rejects saving an article when the user does not exist', async (t) => {
 test('rejects requests without authorization', () => {
   let error;
 
-  authenticate(
-    { cookies: {} },
-    {},
-    (nextError) => {
-      error = nextError;
-    },
-  );
+  authenticate({ cookies: {} }, {}, (nextError) => {
+    error = nextError;
+  });
 
   assert.equal(error.status, 401);
 });
@@ -168,22 +161,22 @@ test('rejects an invalid access token', () => {
   assert.equal(error.status, 401);
 });
 
-test('allows a valid access token', () => {
+test('allows a valid access token', async (t) => {
+  mockAuthenticatedUser(t);
+
   const accessToken = accessTokenCookie().slice('accessToken='.length);
   let nextCalled = false;
+  let nextError;
   const request = { cookies: { accessToken } };
 
-  authenticate(
-    request,
-    {},
-    (error) => {
-      assert.equal(error, undefined);
-      nextCalled = true;
-    },
-  );
+  await authenticate(request, {}, (error) => {
+    nextError = error;
+    nextCalled = true;
+  });
 
-  assert.equal(request.user.userId, userId);
   assert.equal(nextCalled, true);
+  assert.equal(nextError, undefined);
+  assert.equal(request.user.userId, userId);
 });
 
 test('POST saves an article and returns the saved-article contract', async (t) => {
@@ -255,10 +248,9 @@ test('DELETE removes an article atomically for only the authenticated user', asy
     message: 'Article is not saved',
   });
   assert.deepEqual(users.get(userId).savedArticles, []);
-  assert.deepEqual(
-    users.get('507f191e810c19729de860eb').savedArticles,
-    [articleId],
-  );
+  assert.deepEqual(users.get('507f191e810c19729de860eb').savedArticles, [
+    articleId,
+  ]);
 });
 
 test('saved-article routes return expected authorization and validation errors', async (t) => {
@@ -303,7 +295,9 @@ test('POST returns 404 JSON for a missing article or user', async (t) => {
     headers: { cookie: accessTokenCookie() },
   });
   assert.equal(missingArticle.status, 404);
-  assert.deepEqual(await missingArticle.json(), { message: 'Article not found' });
+  assert.deepEqual(await missingArticle.json(), {
+    message: 'Article not found',
+  });
 
   articleExists = true;
   t.mock.method(User, 'findOneAndUpdate', async () => null);
