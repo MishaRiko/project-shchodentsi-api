@@ -1,5 +1,13 @@
 import { Joi, Segments } from 'celebrate';
 
+export const createArticleSchema = {
+  [Segments.BODY]: Joi.object({
+    title: Joi.string().trim().min(1).max(100).required(),
+    article: Joi.string().trim().min(1).required(),
+    category: Joi.string().hex().length(24).required(),
+  }),
+};
+
 export const getArticlesSchema = {
   [Segments.QUERY]: Joi.object({
     page: Joi.number().integer().min(1).max(1000000).default(1),
