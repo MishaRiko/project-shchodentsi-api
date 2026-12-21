@@ -1,9 +1,10 @@
 import jwt from 'jsonwebtoken';
 import createHttpError from 'http-errors';
-import { UserModel } from '../models/user.js';
+import { User } from '../models/user.js';
+import { Session } from '../models/session.js';
 
-export const authMiddleware = async (req, res, next) => {
-  const { accessToken } = req.cookies;
+export const authenticate = async (req, res, next) => {
+  const { accessToken, sessionId } = req.cookies;
 
   if (!accessToken) {
     return next(createHttpError(401, 'Not authorized'));
@@ -12,7 +13,14 @@ export const authMiddleware = async (req, res, next) => {
   try {
     const payload = jwt.verify(accessToken, process.env.JWT_SECRET);
 
-    const user = await UserModel.findById(payload._id || payload.id);
+    if (sessionId) {
+      const session = await Session.findById(sessionId);
+      if (!session) {
+        return next(createHttpError(401, 'Session not found'));
+      }
+    }
+
+    const user = await User.findById(payload.userId);
 
     if (!user) {
       return next(createHttpError(401, 'User not found'));

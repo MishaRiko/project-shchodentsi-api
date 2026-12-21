@@ -1,31 +1,51 @@
-import jwt from 'jsonwebtoken';
 import createHttpError from 'http-errors';
-import { UserModel } from '../../models/user.js';
-import { setupSessionCookies } from '../../utils/index.js';
+import { Session } from '../../models/session.js';
+import { User } from '../../models/user.js';
+import { createSession, setSessionCookies } from '../../services/auth.js';
 
 export const refreshUserSession = async (req, res, next) => {
-  const { refreshToken } = req.cookies;
+  const { sessionId, refreshToken } = req.cookies;
 
-  if (!refreshToken) {
-    return next(createHttpError(401, 'Refresh token not found'));
+  if (!sessionId || !refreshToken) {
+    return next(createHttpError(401, 'Session not found'));
   }
 
   try {
-    const payload = jwt.verify(refreshToken, process.env.JWT_SECRET);
+    const session = await Session.findOne({
+      _id: sessionId,
+      refreshToken,
+    });
 
-    const user = await UserModel.findById(payload._id || payload.id);
+    if (!session) {
+      return next(createHttpError(401, 'Session not found'));
+    }
+
+    const isSessionTokenExpired =
+      new Date() > new Date(session.refreshTokenValidUntil);
+
+    if (isSessionTokenExpired) {
+      await Session.deleteOne({ _id: session._id });
+      return next(createHttpError(401, 'Session token expired'));
+    }
+
+    const user = await User.findById(session.userId);
 
     if (!user) {
+      await Session.deleteOne({ _id: session._id });
       return next(createHttpError(401, 'User not found'));
     }
 
-    setupSessionCookies(res, user._id);
+    await Session.deleteOne({ _id: session._id });
+
+    const newSession = await createSession(user._id);
+
+    setSessionCookies(res, newSession);
 
     res.status(200).json({
       status: 200,
       message: 'Successfully refreshed a session!',
     });
   } catch (err) {
-    return next(createHttpError(401, 'Invalid or expired refresh token'));
+    next(err);
   }
 };
