@@ -2,7 +2,7 @@ import { Types } from 'mongoose';
 import { Article } from '../models/article.js';
 import { User } from '../models/user.js';
 import { calculatePaginationData } from '../utils/calculatePaginationData.js';
-
+import '../models/category.js';
 export const getArticlesService = async ({
   page = 1,
   perPage = 10,
@@ -94,4 +94,17 @@ export const getArticlesService = async ({
     data: articles,
     ...paginationData,
   };
+};
+
+export const getArticleByIdService = async (articleId) => {
+  const article = await Article.findById(articleId)
+    .populate('ownerId', 'name avatar articlesAmount')
+    .populate('category', 'name')
+    .lean();
+
+  if (!article) return null;
+
+  const { ownerId, ...rest } = article;
+
+  return { ...rest, author: ownerId ?? null };
 };
