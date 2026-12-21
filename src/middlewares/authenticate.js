@@ -20,15 +20,16 @@ export const authenticate = async (req, res, next) => {
       }
     }
 
-    const user = await User.findById(payload.userId);
+    const user = await User.findById(payload.userId).select('-password');
 
     if (!user) {
       return next(createHttpError(401, 'User not found'));
     }
 
-    req.user = user;
+    req.user = { userId: user._id };
+
     next();
   } catch (err) {
-    return next(createHttpError(401, 'Invalid or expired token'));
+    return next(createHttpError(401, 'Invalid token'));
   }
 };
