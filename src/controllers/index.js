@@ -8,11 +8,18 @@ import { logoutUser } from './auth/logoutUser.js';
 import { getUsers } from './users/getUsers.js';
 import { getUserById } from './users/getUserById.js';
 import { getCurrentUser } from './users/getCurrentUser.js';
+import { addSavedArticle, removeSavedArticle } from './users/savedArticles.js';
 
 import { getArticles } from './articles/getArticles.js';
 import { getRecommendedArticles } from './articles/getRecommendedArticles.js';
 
 export const auth = { registerUser, loginUser, logoutUser };
 export const categories = { getCategories };
-export const users = { getUsers, getUserById, getCurrentUser };
+export const users = {
+  getUsers,
+  getUserById,
+  getCurrentUser,
+  addSavedArticle,
+  removeSavedArticle,
+};
 export const articles = { getArticles, getRecommendedArticles };
