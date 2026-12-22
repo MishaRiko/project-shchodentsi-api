@@ -1,5 +1,4 @@
 import { v2 as cloudinary } from 'cloudinary';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import multer from 'multer';
 
 cloudinary.config({
@@ -8,12 +7,25 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const storage = new CloudinaryStorage({
-  cloudinary,
-  params: {
-    folder: 'articles',
-    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-  },
-});
+const maxBytes = 1024 * 1024;
+const parseCover = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: maxBytes, files: 1, fields: 3 },
+}).single('img');
 
-export const uploadArticleCover = multer({ storage }).single('img');
+export const uploadArticleCover = (req, res, next) => {
+  parseCover(req, res, (error) => {
+    if (error instanceof multer.MulterError) {
+      const message = error.code === 'LIMIT_FILE_SIZE'
+        ? 'Image must not exceed 1 MB'
+        : 'Invalid article form';
+      return res.status(400).json({ message });
+    }
+    if (error) return next(error);
+    if (!req.file?.size) return res.status(400).json({ message: 'Image is required' });
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(req.file.mimetype)) {
+      return res.status(400).json({ message: 'Unsupported image type' });
+    }
+    next();
+  });
+};
