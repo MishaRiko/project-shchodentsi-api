@@ -13,6 +13,7 @@ import { getSavedArticles } from './users/getSavedArticles.js';
 
 import { getArticles } from './articles/getArticles.js';
 import { getRecommendedArticles } from './articles/getRecommendedArticles.js';
+import { createArticle } from './articles/createArticle.js';
 
 export const auth = {
   registerUser,
@@ -21,6 +22,7 @@ export const auth = {
   refreshUserSession,
 };
 export const categories = { getCategories };
+
 export const users = {
   getUsers,
   getUserById,
@@ -28,4 +30,9 @@ export const users = {
   getOwnArticles,
   getSavedArticles,
 };
-export const articles = { getArticles, getRecommendedArticles };
+
+export const articles = {
+  getArticles,
+  getRecommendedArticles,
+  createArticle,
+};
