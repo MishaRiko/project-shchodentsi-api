@@ -15,3 +15,7 @@ export const getUserByIdSchema = {
   },
   [Segments.QUERY]: paginationQuery,
 };
+
+export const getMyArticlesSchema = {
+  [Segments.QUERY]: paginationQuery,
+};
