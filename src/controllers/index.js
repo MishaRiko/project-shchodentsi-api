@@ -8,6 +8,8 @@ import { getCategories } from './categories/getCategories.js';
 import { getUsers } from './users/getUsers.js';
 import { getUserById } from './users/getUserById.js';
 import { getCurrentUser } from './users/getCurrentUser.js';
+import { getOwnArticles } from './users/getOwnArticles.js';
+import { getSavedArticles } from './users/getSavedArticles.js';
 
 import { getArticles } from './articles/getArticles.js';
 import { getRecommendedArticles } from './articles/getRecommendedArticles.js';
@@ -20,5 +22,17 @@ export const auth = {
   refreshUserSession,
 };
 export const categories = { getCategories };
-export const users = { getUsers, getUserById, getCurrentUser };
-export const articles = { getArticles, getRecommendedArticles, createArticle };
+
+export const users = {
+  getUsers,
+  getUserById,
+  getCurrentUser,
+  getOwnArticles,
+  getSavedArticles,
+};
+
+export const articles = {
+  getArticles,
+  getRecommendedArticles,
+  createArticle,
+};
