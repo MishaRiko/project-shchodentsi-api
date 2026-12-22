@@ -1,1 +1,5 @@
-export { getUsersSchema, getUserByIdSchema } from './users.js';
+export {
+  getUsersSchema,
+  getUserByIdSchema,
+  getMyArticlesSchema,
+} from './users.js';
