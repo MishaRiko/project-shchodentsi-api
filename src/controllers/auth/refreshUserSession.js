@@ -7,41 +7,43 @@ import { createSession, setSessionCookies } from '../../services/auth.js';
 export const refreshUserSession = async (req, res, next) => {
   const { sessionId, refreshToken } = req.cookies;
 
-  if (!sessionId || !refreshToken) {
+  if (!sessionId || !refreshToken || typeof refreshToken !== 'string') {
     return next(createHttpError(401, 'Session not found'));
   }
 
-  if (!mongoose.isValidObjectId(sessionId)) {
+  if (!mongoose.isObjectIdOrHexString(sessionId)) {
     return next(createHttpError(401, 'Invalid session id'));
   }
 
-  const session = await Session.findOne({
-    _id: sessionId,
-    refreshToken,
+  const newSession = await Session.db.transaction(async (dbSession) => {
+    const session = await Session.findOneAndDelete(
+      {
+        _id: sessionId,
+        refreshToken,
+      },
+      { session: dbSession },
+    );
+
+    if (!session) {
+      return null;
+    }
+
+    if (new Date() >= new Date(session.refreshTokenValidUntil)) {
+      return null;
+    }
+
+    const user = await User.findById(session.userId).session(dbSession);
+
+    if (!user) {
+      return null;
+    }
+
+    return createSession(user._id, dbSession);
   });
 
-  if (!session) {
-    return next(createHttpError(401, 'Session not found'));
+  if (!newSession) {
+    return next(createHttpError(401, 'Invalid or expired session'));
   }
-
-  const isSessionTokenExpired =
-    new Date() > new Date(session.refreshTokenValidUntil);
-
-  if (isSessionTokenExpired) {
-    await Session.deleteOne({ _id: session._id });
-    return next(createHttpError(401, 'Session token expired'));
-  }
-
-  const user = await User.findById(session.userId);
-
-  if (!user) {
-    await Session.deleteOne({ _id: session._id });
-    return next(createHttpError(401, 'User not found'));
-  }
-
-  await Session.deleteOne({ _id: session._id });
-
-  const newSession = await createSession(user._id);
 
   setSessionCookies(res, newSession);
 
