@@ -1,3 +1,4 @@
+
 import { registerUser } from './auth/registerUser.js';
 import { loginUser } from './auth/loginUser.js';
 import { logoutUser } from './auth/logoutUser.js';
@@ -14,6 +15,7 @@ import { getSavedArticles } from './users/getSavedArticles.js';
 import { getArticles } from './articles/getArticles.js';
 import { getRecommendedArticles } from './articles/getRecommendedArticles.js';
 import { createArticle } from './articles/createArticle.js';
+import { getArticleById } from './articles/getArticleById.js';
 
 export const auth = {
   registerUser,
@@ -21,6 +23,7 @@ export const auth = {
   logoutUser,
   refreshUserSession,
 };
+
 export const categories = { getCategories };
 
 export const users = {
@@ -35,4 +38,5 @@ export const articles = {
   getArticles,
   getRecommendedArticles,
   createArticle,
+  getArticleById,
 };

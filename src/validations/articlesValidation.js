@@ -16,3 +16,9 @@ export const getArticlesSchema = {
     type: Joi.string().valid('all', 'popular').default('all'),
   }),
 };
+
+export const getArticleByIdSchema = {
+  [Segments.PARAMS]: Joi.object({
+    articleId: Joi.string().hex().length(24).required(),
+  }),
+};
