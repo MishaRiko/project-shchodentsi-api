@@ -2,7 +2,7 @@ import { User } from '../models/user.js';
 import { Article } from '../models/article.js';
 import { calculatePaginationData } from '../utils/calculatePaginationData.js';
 
-const PUBLIC_FIELDS = 'name avatar articlesAmount';
+const PUBLIC_FIELDS = 'name avatar avatarUrl articlesAmount';
 
 export const findUsers = async (page, perPage) => {
   const [users, total] = await Promise.all([
