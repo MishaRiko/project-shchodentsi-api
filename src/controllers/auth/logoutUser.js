@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Session } from '../models/session.js';
+import { Session } from '../../models/session.js';
 
 export const logoutUser = async (req, res) => {
   const { sessionId } = req.cookies;
