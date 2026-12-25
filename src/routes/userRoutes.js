@@ -7,11 +7,13 @@ import {
   getMyArticlesSchema,
 } from '../validations/index.js';
 import { authenticate } from '../middlewares/authenticate.js';
+import { savedArticleParamsSchema } from '../validations/savedArticleValidation.js';
 
 const router = Router();
 
 router.get('/', celebrate(getUsersSchema), ctrl.getUsers);
 router.get('/me', authenticate, ctrl.getCurrentUser);
+
 router.get(
   '/me/articles',
   authenticate,
@@ -24,6 +26,20 @@ router.get(
   celebrate(getMyArticlesSchema),
   ctrl.getSavedArticles,
 );
+
+router.post(
+  '/saved-articles/:articleId',
+  authenticate,
+  celebrate(savedArticleParamsSchema),
+  ctrl.addSavedArticle,
+);
+router.delete(
+  '/saved-articles/:articleId',
+  authenticate,
+  celebrate(savedArticleParamsSchema),
+  ctrl.removeSavedArticle,
+);
+
 router.get('/:userId', celebrate(getUserByIdSchema), ctrl.getUserById);
 
 export default router;

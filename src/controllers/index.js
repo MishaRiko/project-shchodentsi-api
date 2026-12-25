@@ -9,6 +9,7 @@ import { getCategories } from './categories/getCategories.js';
 import { getUsers } from './users/getUsers.js';
 import { getUserById } from './users/getUserById.js';
 import { getCurrentUser } from './users/getCurrentUser.js';
+import { addSavedArticle, removeSavedArticle } from './users/savedArticles.js';
 import { getOwnArticles } from './users/getOwnArticles.js';
 import { getSavedArticles } from './users/getSavedArticles.js';
 
@@ -30,6 +31,8 @@ export const users = {
   getUsers,
   getUserById,
   getCurrentUser,
+  addSavedArticle,
+  removeSavedArticle,
   getOwnArticles,
   getSavedArticles,
 };
