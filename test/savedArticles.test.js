@@ -8,6 +8,7 @@ import { errors as celebrateErrors } from 'celebrate';
 import { authenticate } from '../src/middlewares/authenticate.js';
 import { errorHandler } from '../src/middlewares/errorHandler.js';
 import { Article } from '../src/models/article.js';
+import { Session } from '../src/models/session.js';
 import { User } from '../src/models/user.js';
 import userRoutes from '../src/routes/userRoutes.js';
 import {
@@ -17,9 +18,22 @@ import {
 
 const articleId = '507f1f77bcf86cd799439011';
 const userId = '507f191e810c19729de860ea';
+const sessionId = '507f191e810c19729de860ec';
 const jwtSecret = 'test-secret';
 
+const mockAuthenticatedUser = (t) => {
+  t.mock.method(Session, 'findOne', async (filter) =>
+    filter._id === sessionId && filter.userId === userId
+      ? { _id: sessionId }
+      : null,
+  );
+  t.mock.method(User, 'findById', (id) => ({
+    select: async () => (id === userId ? { _id: userId } : null),
+  }));
+};
+
 const startTestServer = async (t) => {
+  mockAuthenticatedUser(t);
   process.env.JWT_SECRET = jwtSecret;
   const app = express();
   app.use(cookieParser());
@@ -42,7 +56,7 @@ const startTestServer = async (t) => {
 
 const accessTokenCookie = (id = userId) => {
   process.env.JWT_SECRET = jwtSecret;
-  return `accessToken=${jwt.sign({ userId: id }, jwtSecret)}`;
+  return `accessToken=${jwt.sign({ userId: id }, jwtSecret)}; sessionId=${sessionId}`;
 };
 
 test('rejects an invalid article ObjectId', async () => {
@@ -140,11 +154,21 @@ test('rejects saving an article when the user does not exist', async (t) => {
   );
 });
 
-test('rejects requests without authorization', () => {
+test('rejects requests without authorization', async () => {
   let error;
 
-  authenticate(
-    { cookies: {} },
+  await authenticate({ cookies: {} }, {}, (nextError) => {
+    error = nextError;
+  });
+
+  assert.equal(error.status, 401);
+});
+
+test('rejects an invalid access token', async () => {
+  let error;
+
+  await authenticate(
+    { cookies: { accessToken: 'invalid-token', sessionId } },
     {},
     (nextError) => {
       error = nextError;
@@ -154,33 +178,17 @@ test('rejects requests without authorization', () => {
   assert.equal(error.status, 401);
 });
 
-test('rejects an invalid access token', () => {
-  let error;
-
-  authenticate(
-    { cookies: { accessToken: 'invalid-token' } },
-    {},
-    (nextError) => {
-      error = nextError;
-    },
-  );
-
-  assert.equal(error.status, 401);
-});
-
-test('allows a valid access token', () => {
-  const accessToken = accessTokenCookie().slice('accessToken='.length);
+test('allows a valid access token after checking the session and user', async (t) => {
+  mockAuthenticatedUser(t);
+  process.env.JWT_SECRET = jwtSecret;
+  const accessToken = jwt.sign({ userId }, jwtSecret);
   let nextCalled = false;
-  const request = { cookies: { accessToken } };
+  const request = { cookies: { accessToken, sessionId } };
 
-  authenticate(
-    request,
-    {},
-    (error) => {
-      assert.equal(error, undefined);
-      nextCalled = true;
-    },
-  );
+  await authenticate(request, {}, (error) => {
+    assert.equal(error, undefined);
+    nextCalled = true;
+  });
 
   assert.equal(request.user.userId, userId);
   assert.equal(nextCalled, true);
@@ -271,10 +279,12 @@ test('saved-article routes return expected authorization and validation errors',
 
   const invalidToken = await fetch(`${baseUrl}/${articleId}`, {
     method: 'DELETE',
-    headers: { cookie: 'accessToken=invalid-token' },
+    headers: { cookie: `accessToken=invalid-token; sessionId=${sessionId}` },
   });
   assert.equal(invalidToken.status, 401);
-  assert.deepEqual(await invalidToken.json(), { message: 'Invalid token' });
+  assert.deepEqual(await invalidToken.json(), {
+    message: 'Invalid or expired token',
+  });
 
   const invalidId = await fetch(`${baseUrl}/invalid-id`, {
     method: 'POST',

@@ -1,7 +1,32 @@
+
 import { Types } from 'mongoose';
 import { Article } from '../models/article.js';
 import { User } from '../models/user.js';
 import { calculatePaginationData } from '../utils/calculatePaginationData.js';
+import '../models/category.js';
+
+export const createArticleService = async ({
+  title,
+  article,
+  category,
+  img,
+  ownerId,
+}) => {
+  const newArticle = await Article.create({
+    title,
+    article,
+    category,
+    img: img ?? '',
+    ownerId,
+    date: new Date().toISOString().split('T')[0],
+  });
+
+  await User.findByIdAndUpdate(ownerId, {
+    $inc: { articlesAmount: 1 },
+  });
+
+  return newArticle;
+};
 
 export const getArticlesService = async ({
   page = 1,
@@ -94,4 +119,17 @@ export const getArticlesService = async ({
     data: articles,
     ...paginationData,
   };
+};
+
+export const getArticleByIdService = async (articleId) => {
+  const article = await Article.findById(articleId)
+    .populate('ownerId', 'name avatar articlesAmount')
+    .populate('category', 'name')
+    .lean();
+
+  if (!article) return null;
+
+  const { ownerId, ...rest } = article;
+
+  return { ...rest, author: ownerId ?? null };
 };

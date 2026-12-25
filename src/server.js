@@ -3,10 +3,17 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import 'dotenv/config';
+import { v2 as cloudinary } from 'cloudinary';
 import { errors } from 'celebrate';
 import { connectMongoDB } from './db/connectToMongoDB.js';
 import routes from './routes/index.js';
 import { notFoundHandler, errorHandler } from './middlewares/index.js';
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 const app = express();
 const PORT = process.env.PORT || 3000;
